@@ -39,6 +39,15 @@ export default function App() {
     setCurrentFriend((f) => (f?.id === friend?.id ? null : friend));
     setShowAddFriend(false);
   }
+
+  function handleSplitBill(value) {
+    setFriends(
+      friends.map((f) =>
+        f.id === currentFriend.id ? { ...f, balance: f.balance + value } : f,
+      ),
+    );
+    setCurrentFriend(null);
+  }
   return (
     <div className="app">
       <div className="sidebar">
@@ -52,7 +61,12 @@ export default function App() {
           {showAddFriend ? "Close" : "Add Friend"}
         </Button>
       </div>
-      {currentFriend && <FormSplitBill currentFriend={currentFriend} />}
+      {currentFriend && (
+        <FormSplitBill
+          currentFriend={currentFriend}
+          onSplitBill={handleSplitBill}
+        />
+      )}
     </div>
   );
 }
@@ -151,13 +165,19 @@ function FormAddFriend({ onAddFriend }) {
   );
 }
 
-function FormSplitBill({ currentFriend }) {
-  const [bill, setBill] = useState('');
-  const [paidUser, setPaidUser] = useState('');
-  const [whoIsPayingTheBill, setwhoIsPayingTheBill] = useState();
+function FormSplitBill({ currentFriend, onSplitBill }) {
+  const [bill, setBill] = useState("");
+  const [paidUser, setPaidUser] = useState("");
+  const [whoIsPayingTheBill, setwhoIsPayingTheBill] = useState("user");
   const paid = bill ? bill - paidUser : "";
+
+  function handleSplitBill(e) {
+    e.preventDefault();
+    const value = whoIsPayingTheBill === "user" ? paidUser : -paidUser;
+    onSplitBill(value);
+  }
   return (
-    <form className="form-split-bill">
+    <form className="form-split-bill" onSubmit={handleSplitBill}>
       <h2>Split the bill with {currentFriend?.name}</h2>
       <label>💰 Bill Value</label>
       <input
