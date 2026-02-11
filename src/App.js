@@ -24,6 +24,8 @@ const initialFriends = [
 export default function App() {
   const [showAddFriend, setShowAddFriend] = useState(false);
   const [friends, setFriends] = useState(initialFriends);
+  const [currentFriend, setCurrentFriend] = useState(null);
+
   function handleShowAddFriend() {
     setShowAddFriend((s) => !s);
   }
@@ -32,33 +34,49 @@ export default function App() {
     setFriends([...friends, friend]);
     setShowAddFriend(false);
   }
+
+  function handleSelection(friend) {
+    setCurrentFriend((f) => (f?.id === friend?.id ? null : friend));
+    setShowAddFriend(false);
+  }
   return (
     <div className="app">
       <div className="sidebar">
-        <FriendList friends={friends} />
+        <FriendList
+          friends={friends}
+          onSelection={handleSelection}
+          currentFriend={currentFriend}
+        />
         {showAddFriend && <FormAddFriend onAddFriend={handleAddFriend} />}
         <Button onClick={handleShowAddFriend}>
           {showAddFriend ? "Close" : "Add Friend"}
         </Button>
       </div>
-      <FormSplitBill />
+      {currentFriend && <FormSplitBill currentFriend={currentFriend} />}
     </div>
   );
 }
 
-function FriendList({ friends }) {
+function FriendList({ friends, onSelection, currentFriend }) {
   return (
     <ul>
       {friends.map((f) => (
-        <Friend friend={f} key={f.id} />
+        <Friend
+          friend={f}
+          key={f.id}
+          onSelection={onSelection}
+          currentFriend={currentFriend}
+        />
       ))}
     </ul>
   );
 }
 
-function Friend({ friend }) {
+function Friend({ friend, onSelection, currentFriend }) {
+  const selectedFriend = friend?.id === currentFriend?.id;
+
   return (
-    <li>
+    <li className={selectedFriend ? "selected" : ""}>
       <img src={friend.image} alt={friend.name} />
       <h3>{friend.name}</h3>
       {friend.balance < 0 && (
@@ -76,7 +94,9 @@ function Friend({ friend }) {
       {friend.balance === 0 && (
         <p className="green">You and your friend {friend.name} are even.</p>
       )}
-      <button className="button">Select</button>
+      <button className="button" onClick={() => onSelection(friend)}>
+        {selectedFriend ? "Close" : "Select"}
+      </button>
     </li>
   );
 }
@@ -102,6 +122,7 @@ function FormAddFriend({ onAddFriend }) {
       id,
       image: `${image}?=u${id}`,
       name,
+      balance: 0,
     };
 
     onAddFriend(friend);
@@ -130,23 +151,23 @@ function FormAddFriend({ onAddFriend }) {
   );
 }
 
-function FormSplitBill() {
+function FormSplitBill({ currentFriend }) {
   return (
     <form className="form-split-bill">
-      <h2>Split the bill with X</h2>
+      <h2>Split the bill with {currentFriend?.name}</h2>
       <label>💰 Bill Value</label>
       <input type="text" />
 
       <label>💸 Your expense</label>
       <input type="text" />
 
-      <label>💲 X expense</label>
+      <label>💲 {currentFriend?.name} expense</label>
       <input type="text" disabled />
 
       <label>💵 Who is paying the bill?</label>
       <select>
         <option value="user">You</option>
-        <option value="friend">X</option>
+        <option value="friend">{currentFriend?.name}</option>
       </select>
       <Button>Split the bill</Button>
     </form>
