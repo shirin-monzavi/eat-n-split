@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { use, useState } from "react";
 
 const initialFriends = [
   {
@@ -152,20 +152,37 @@ function FormAddFriend({ onAddFriend }) {
 }
 
 function FormSplitBill({ currentFriend }) {
+  const [bill, setBill] = useState('');
+  const [paidUser, setPaidUser] = useState('');
+  const [whoIsPayingTheBill, setwhoIsPayingTheBill] = useState();
+  const paid = bill ? bill - paidUser : "";
   return (
     <form className="form-split-bill">
       <h2>Split the bill with {currentFriend?.name}</h2>
       <label>💰 Bill Value</label>
-      <input type="text" />
+      <input
+        type="text"
+        value={bill}
+        onChange={(e) => setBill(Number(e.target.value))}
+      />
 
       <label>💸 Your expense</label>
-      <input type="text" />
+      <input
+        type="text"
+        value={paidUser}
+        onChange={(e) =>
+          setPaidUser(e.target.value > bill ? paidUser : Number(e.target.value))
+        }
+      />
 
       <label>💲 {currentFriend?.name} expense</label>
-      <input type="text" disabled />
+      <input type="text" disabled value={paid} />
 
       <label>💵 Who is paying the bill?</label>
-      <select>
+      <select
+        value={whoIsPayingTheBill}
+        onChange={(e) => setwhoIsPayingTheBill(e.target.value)}
+      >
         <option value="user">You</option>
         <option value="friend">{currentFriend?.name}</option>
       </select>
